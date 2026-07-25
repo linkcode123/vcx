@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Programming Exam - Instant Feedback</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .option-transition { transition: all 0.2s ease-in-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const questionsData = [
+            // --- QUIZZ 1 (50 questions) ---
+            { id: 1, q: "Which member function reads a single character from an input stream?", options: ["get()", "seekg()", "tellp()", "put()"], correct: 0 },
+            { id: 2, q: "In struct Student { int id; string name; Date birthDate; };, what is birthDate?", options: ["A nested struct member of type Date.", "A function name.", "A pointer to Student.", "A union tag."], correct: 0 },
+            { id: 3, q: "Which is the best example of runtime polymorphism?", options: ["Using int x=10;", "Writing #include <iostream>", "Declaring an array of five integers", "Calling a virtual makeSound() through an Animal* that points to a Dog object"], correct: 3 },
+            { id: 4, q: "Why is enum class preferred over traditional enum in type-safe code?", options: ["It disables namespaces.", "It prevents unintended implicit conversions to/from int and reduces name collisions.", "It is only used for file handling.", "It makes all values strings."], correct: 1 },
+            { id: 5, q: "Compared with a struct containing the same members, a union usually occupies:", options: ["No memory.", "Exactly one byte.", "Enough memory for its largest member, plus possible padding.", "The sum of all member sizes."], correct: 2 },
+            { id: 6, q: "What does the '++' symbol in the name C++ suggest?", options: ["A decrement operator", "A symbol used to end a program", "An increment operator, implying that C++ is an improved version of C", "An equality comparison operator"], correct: 2 },
+            { id: 7, q: "What does eof() indicate?", options: ["The file is opened in binary mode", "The end-of-file condition has been reached", "The file has been sorted", "The stream has been converted to a vector"], correct: 1 },
+            { id: 8, q: "Which statement about std::auto_ptr is correct in modern C++?", options: ["It is deprecated after C++11 and removed in C++17.", "It is safer than unique_ptr.", "It is the recommended smart pointer for new projects.", "It supports reference counting."], correct: 0 },
+            { id: 9, q: "In pass by value, what happens to the argument passed to a function?", options: ["The function receives a copy of the value.", "The function receives the original variable directly.", "The function receives only the variable name.", "The original value is always changed."], correct: 0 },
+            { id: 10, q: "A std::vector in C++ is best described as:", options: ["A linked structure where every element is stored independently.", "A dynamic array that stores elements in contiguous memory and can resize automatically.", "A key-value data structure sorted by keys.", "A fixed-size array that cannot change after declaration."], correct: 1 },
+            { id: 11, q: "What does map::find(key) return when the key is not found?", options: ["nullptr", "A default value of the mapped type", "map.end()", "The first element in the map"], correct: 2 },
+            { id: 12, q: "What is the result of calling delete twice on the same dynamically allocated object?", options: ["It converts the pointer to nullptr automatically.", "It is always safe.", "It causes undefined behavior and may crash or corrupt the program.", "It creates a new object."], correct: 2 },
+            { id: 13, q: "What does abstraction mainly aim to do?", options: ["Expose every implementation detail", "Force all methods to be private", "Show essential features while hiding internal complexity", "Remove all interfaces"], correct: 2 },
+            { id: 14, q: "What does variable lifetime describe?", options: ["The number of times it can be printed.", "How long its name is visible in comments.", "The maximum value it can store.", "How long a variable exists in memory."], correct: 3 },
+            { id: 15, q: "When writing an int to a binary file using write(), why is reinterpret_cast<const char*>(&num) used?", options: ["To view the object bytes as a sequence of char bytes required by write()", "To convert the integer into a decimal string", "To sort the integer", "To delete the integer after writing"], correct: 0 },
+            { id: 16, q: "Function overloading allows:", options: ["A function to run only once", "One function to be deleted automatically", "Multiple functions with the same name but different parameter lists", "A class to have no objects"], correct: 2 },
+            { id: 17, q: "To remove an element from the middle of a vector when its position is known, which function is commonly used?", options: ["erase()", "clear()", "pop_back()", "size()"], correct: 0 },
+            { id: 18, q: "Which expression can be used to compute the number of elements of a fixed-size array arr inside the same scope where it is declared?", options: ["arr.size()", "arr.length()", "sizeof(arr[0]) / sizeof(arr)", "sizeof(arr)/ sizeof(arr[0])"], correct: 3 },
+            { id: 19, q: "In inheritance, what is a derived class?", options: ["A class that inherits from another class", "A class that cannot have member functions", "A class used only for comments", "A class that is always private"], correct: 0 },
+            { id: 20, q: "What does variable scope define?", options: ["The operating system version.", "Where in the code a variable can be accessed.", "The speed of a loop.", "How many bytes a variable uses only."], correct: 1 },
+            { id: 21, q: "What is the size of the array declared as int arr = {2, 4, 8, 12};?", options: ["The size is unknown.", "5", "3", "4"], correct: 3 },
+            { id: 22, q: "Which statement correctly explains itr->member?", options: ["It compares two iterators.", "It returns the address of the container.", "It increments the iterator before accessing member.", "It is equivalent to (*itr).member."], correct: 3 },
+            { id: 23, q: "Which statement correctly releases memory allocated by int* arr = new int[5];?", options: ["delete arr;", "arr.delete();", "free(arr);", "delete[] arr;"], correct: 3 },
+            { id: 24, q: "When is a lambda generally preferred over a separate named function?", options: ["When the operation is long, complex, and reused across many files", "When the compiler must be disabled", "When no code should be executed", "When the operation is short-lived, local, and tied to the current context"], correct: 3 },
+            { id: 25, q: "What is the scope of a function parameter?", options: ["Only the function in which the parameter is declared.", "Only the header file.", "The entire program.", "No scope at all."], correct: 0 },
+            { id: 26, q: "How can header files contribute to abstraction in C++?", options: ["They expose declarations while implementation details can be hidden in .cpp files.", "They disable compilation.", "They always store runtime data permanently.", "They replace all source files."], correct: 0 },
+            { id: 27, q: "What are the three main categories of control structures in C++?", options: ["Class, Object, Inheritance", "Input, Output, Storage", "Compile, Link, Execute", "Sequential Execution, Decision Making, Looping"], correct: 3 },
+            { id: 28, q: "Runtime polymorphism in C++ is mainly achieved using:", options: ["#define macros only", "sizeof() only", "File streams only", "Virtual functions and overriding"], correct: 3 },
+            { id: 29, q: "Why should getline() be used instead of cin >> when reading a full name?", options: ["cin >> stops reading at the first whitespace", "getline() automatically converts lowercase letters to uppercase", "cin >> cannot be used with std::string", "getline() is only better for reading integers"], correct: 0 },
+            { id: 30, q: "Which declaration correctly declares a pointer to a row of 4 integers?", options: ["int **ptr[4]", "int ptr(*4)", "int (*ptr)[4];", "int *ptr[4];"], correct: 2 },
+            { id: 31, q: "How should private data members commonly be accessed or modified from outside a class?", options: ["By converting the object to int", "By directly using the dot operator", "Through public member functions such as getters and setters", "By using #define"], correct: 2 },
+            { id: 32, q: "What does #ifdef MACRO_NAME check?", options: ["Whether a vector is empty", "Whether a class has a destructor", "Whether a file is open", "Whether the macro has been defined"], correct: 3 },
+            { id: 33, q: "What is the main purpose of function templates?", options: ["To allocate dynamic memory only.", "To write type-independent reusable code.", "To replace all loops.", "To prevent functions from being called."], correct: 1 },
+            { id: 34, q: "To start a thread using a non-static member function, what is generally required?", options: ["A file opened in ios::binary", "Only the function name as a string", "A #define macro only", "A pointer to the member function and an object or object pointer"], correct: 3 },
+            { id: 35, q: "What is the purpose of the open() member function?", options: ["To throw an exception automatically", "To sort a vector", "To connect a stream object to a file", "To define a new class"], correct: 2 },
+            { id: 36, q: "Which keyword is used to signal that an exception has occurred?", options: ["throw", "catch", "try", "return"], correct: 0 },
+            { id: 37, q: "What is a lambda expression in C++?", options: ["A pointer that must always be null", "A special file format", "An unnamed function object that can be defined inline", "A constructor with parameters"], correct: 2 },
+            { id: 38, q: "Which RAII wrapper is commonly used to manage a mutex lock safely?", options: ["std::vector", "std::string", "std::bad_alloc", "std::lock_guard"], correct: 3 },
+            { id: 39, q: "Which stream state function is used to check whether an I/O operation has failed?", options: ["tellg()", "seekp()", "put()", "fail()"], correct: 3 },
+            { id: 40, q: "What is the key characteristic of a union?", options: ["All members share the same memory location.", "A union cannot be used as a user-defined type.", "Each member always has separate memory.", "A union can store only strings."], correct: 0 },
+            { id: 41, q: "Why is RAII important for exception safety?", options: ["It ensures destructors release resources automatically even when exceptions occur.", "It removes the need for functions.", "It prevents all syntax errors.", "It makes every variable global."], correct: 0 },
+            { id: 42, q: "What is the role of the line #include <iostream> in a C++ program?", options: ["It creates the main() function", "It includes the standard input/output library", "It terminates the program", "It declares an input variable"], correct: 1 },
+            { id: 43, q: "When using std::copy(first, last, result), what must be ensured about the destination range?", options: ["It must be empty.", "It must have enough space, or an inserter such as back_inserter should be used.", "It must always be a std::map.", "It must be sorted before copy() is called."], correct: 1 },
+            { id: 44, q: "Which of the following is NOT a key feature of C++ introduced in Slot 1?", options: ["Support for STL and generic programming", "Support for object-oriented programming", "High performance and low-level memory manipulation", "Only supports functional programming"], correct: 3 },
+            { id: 45, q: "What does detach() do to a std::thread?", options: ["It allows the thread to run independently from the thread object.", "It throws an exception every time.", "It converts the thread to a lambda.", "It waits for the thread to finish immediately."], correct: 0 },
+            { id: 46, q: "In a switch statement, what is the usual purpose of the break keyword?", options: ["To exit the switch after handling a case", "To start a new case", "To ignore the switch expression", "To declare a default value"], correct: 0 },
+            { id: 47, q: "Which statement about #include syntax is generally correct?", options: ["#include <file> is for system headers, #include \"file\" is for local headers.", "#include deletes the included file after compilation.", "#include is used only at runtime.", "#include always requires a semicolon."], correct: 0 },
+            { id: 48, q: "Which syntax correctly represents the conditional ternary operator?", options: ["condition? result1: result2", "result1? condition: result2", "condition result1? result2", "if condition then result1 else result2"], correct: 0 },
+            { id: 49, q: "When is memory allocated for ordinary data members of an object?", options: ["Only when a header file is included", "When an object is instantiated", "When the class declaration is read by the compiler only", "When the source file is linked"], correct: 1 },
+            { id: 50, q: "What is the % operator commonly used for in C++?", options: ["Calculating the remainder of integer division", "Performing floating-point division", "Automatically calculating a percentage", "Comparing two numbers"], correct: 0 },
+
+            // --- QUIZZ 2 (Next 50 questions) ---
+            { id: 51, q: "What is special about a static local variable?", options: ["It is recreated every time the block is entered.", "It cannot be initialized.", "It must be stored in a pointer.", "It has local scope but lifetime lasting for the entire program execution."], correct: 3 },
+            { id: 52, q: "Which access specifier allows members to be accessed from outside the class through an object?", options: ["protected", "static only", "private", "public"], correct: 3 },
+            { id: 53, q: "What is the main purpose of a struct in C++?", options: ["To group related data items, possibly of different types, into one user-defined type.", "To allocate heap memory automatically.", "To replace all functions in a program.", "To store only one integer value."], correct: 0 },
+            { id: 54, q: "What does std::map primarily store?", options: ["Characters in a contiguous array", "Only values without any ordering", "Key-value pairs sorted by keys by default", "Elements in insertion order only"], correct: 2 },
+            { id: 55, q: "Which operator is used to access a member of a struct variable?", options: ["->", ".", "::", "#"], correct: 1 },
+            { id: 56, q: "Which statement best describes an array in C++?", options: ["A function that returns multiple values.", "A pointer that can store values directly.", "A collection of elements of the same type stored in contiguous memory.", "A collection of variables of different types."], correct: 2 },
+            { id: 57, q: "What is dynamic_cast mainly used for?", options: ["Runtime-checked casts in polymorphic inheritance hierarchies", "Writing binary files only", "Macro expansion", "Removing const from a variable"], correct: 0 },
+            { id: 58, q: "Which function repositions the output/put pointer of a file stream?", options: ["eof()", "get()", "tellg()", "seekp()"], correct: 3 },
+            { id: 59, q: "Can private members of a base class be directly accessed inside a derived class?", options: ["Only when using cout", "Yes, always", "Only if the member is an int", "No; they should be accessed through public/protected functions"], correct: 3 },
+            { id: 60, q: "What does #define commonly perform?", options: ["Binary file reading", "Runtime memory deallocation", "Macro definition and text substitution before compilation", "Thread synchronization"], correct: 2 },
+            { id: 61, q: "Which statement about function overloading is correct in C++?", options: ["Functions can be overloaded by changing return type alone.", "Functions can be overloaded only by comments.", "Functions cannot be overloaded by return type alone.", "Functions can be overloaded only by changing names."], correct: 2 },
+            { id: 62, q: "Which library provides setw(), and what is it used for?", options: ["<cmath>, square roots", "<iostream>, multi-word input", "<iomanip>, set output field width", "<string>, concatenate strings"], correct: 2 },
+            { id: 63, q: "What is the main purpose of std::weak_ptr?", options: ["To replace all references.", "To own an object exclusively.", "To allocate arrays on stack.", "To provide a non-owning reference to break shared_ptr cycles."], correct: 3 },
+            { id: 64, q: "If ptr points to arr[0] in an int array, what does ptr + 2 point to?", options: ["Address two bytes after ptr.", "Address of arr[2].", "Address of arr[1].", "Value arr[2] directly."], correct: 1 },
+            { id: 65, q: "A dynamically allocated object created with new normally exists until:", options: ["The compiler sees a comment.", "The end of current expression.", "The next line of code.", "It is explicitly released with delete or delete[]."], correct: 3 },
+            { id: 66, q: "Which smart pointer maintains a reference count for shared ownership?", options: ["Raw pointer", "std::shared_ptr", "std::unique_ptr", "std::weak_ptr"], correct: 1 },
+            { id: 67, q: "Which statement about std::exception is correct?", options: ["It cannot be inherited.", "It is used only for file streams.", "It is not related to standard exceptions.", "It is a common base class for standard exceptions and provides what()."], correct: 3 },
+            { id: 68, q: "Dynamic memory allocation in C++ normally allocates memory from which area?", options: ["Stack", "Source file", "CPU register", "Heap/free store"], correct: 3 },
+            { id: 69, q: "Which file open mode is used for binary input/output?", options: ["ios::line", "ios::plain", "ios::binary", "ios::text"], correct: 2 },
+            { id: 70, q: "What was the original name of C++?", options: ["C with Objects", "Advanced C", "Objective C", "C with Classes"], correct: 3 },
+            { id: 71, q: "What is the key difference between a do-while loop and a while loop?", options: ["do-while cannot contain cout", "do-while only for floats", "do-while doesn't need condition", "do-while executes the body at least once"], correct: 3 },
+            { id: 72, q: "In pass by pointer, what is passed to the function?", options: ["Compiler error message.", "Raw address of the argument.", "Return type of the function.", "Copy of the value only."], correct: 1 },
+            { id: 73, q: "What is a default constructor?", options: ["A constructor that can be called with no arguments", "A constructor that takes one string", "A destructor with parameters", "A function outside the class"], correct: 0 },
+            { id: 74, q: "A variable declared inside a block { } is usually accessible:", options: ["Only from other files.", "Everywhere in the program.", "Only before its declaration.", "Only within that block and nested blocks."], correct: 3 },
+            { id: 75, q: "What does an empty lambda capture clause [] mean?", options: ["Captures all by value.", "Automatically opens a file.", "Captures no local variables from surrounding scope.", "Captures all by reference."], correct: 2 },
+            { id: 76, q: "Why are iterators important in STL programming?", options: ["Consistent way for algorithms to work with different containers.", "Only used for arrays.", "Prevent all runtime errors.", "Replace all classes."], correct: 0 },
+            { id: 77, q: "What does int* p = new int(10); do?", options: ["Allocates 10 bytes.", "Declares array of 10 ints.", "Allocates one int dynamically and initializes it to 10.", "Deletes an integer pointer."], correct: 2 },
+            { id: 78, q: "What does multithreading allow a C++ program to do?", options: ["Avoid compilation", "Execute multiple threads concurrently", "Store only one variable", "Remove all functions"], correct: 1 },
+            { id: 79, q: "Function overloading in C++ is based on differences in:", options: ["File name.", "Only return type.", "Comments.", "Number, types, or order of parameters."], correct: 3 },
+            { id: 80, q: "In a student score case study, which combination is suitable for sorting and filtering?", options: ["vector Student, sort() with lambda, copy_if() with lambda", "Union and reinterpret_cast", "Map without comparison", "Raw arrays and goto"], correct: 0 },
+            { id: 81, q: "Which can be used as a callable for std::thread?", options: ["Preprocessor directive", "File name", "Function pointer, functor, lambda, or member function", "Integer variable"], correct: 2 },
+            { id: 82, q: "What is the purpose of the override specifier?", options: ["Make method static", "Allocate dynamic memory", "Verify that method actually overrides a base virtual function", "Convert class to union"], correct: 2 },
+            { id: 83, q: "What does the keyword unsigned mean?", options: ["Allows negative and positive", "Only negative", "Only non-negative", "Makes variable constant"], correct: 2 },
+            { id: 84, q: "What happens when std::thread t(callable); is executed?", options: ["Callable is deleted.", "File stream closed.", "New thread object created to execute callable.", "Callable converted to macro."], correct: 2 },
+            { id: 85, q: "What is the role of a try block?", options: ["Defines namespace.", "Contains code that may throw an exception.", "Disables exceptions.", "Closes file automatically."], correct: 1 },
+            { id: 86, q: "What does RAII stand for?", options: ["Reference Assignment Is Internal", "Runtime Access Is Initialization", "Resource Acquisition Is Initialization", "Resource Allocation Is Immediate"], correct: 2 },
+            { id: 87, q: "What does the continue statement do inside a loop?", options: ["Terminates program", "Exits main()", "Stops loop like break", "Skips rest of iteration and moves to next"], correct: 3 },
+            { id: 88, q: "Single inheritance means:", options: ["Derived class inherits from only one base class.", "One class inherits from multiple bases.", "Multiple classes from one base.", "Chain of several classes."], correct: 0 },
+            { id: 89, q: "Why do programs need files?", options: ["Make variables disappear", "Store data persistently beyond program execution", "Replace memory with registers", "Avoid input"], correct: 1 },
+            { id: 90, q: "Which function repositions the input/get pointer of a file stream?", options: ["put()", "seekg()", "seekp()", "tellp()"], correct: 1 },
+            { id: 91, q: "Which data type is commonly used to store true/false values in C++?", options: ["bool", "double", "int", "char"], correct: 0 },
+            { id: 92, q: "In sort(first, last), which statement about the range is correct?", options: ["Both included.", "first included, last excluded.", "first excluded, last included.", "Whole container always."], correct: 1 },
+            { id: 93, q: "In a while loop, when is the condition checked?", options: ["End of program", "Before loop body execution", "After each execution", "Never checked"], correct: 1 },
+            { id: 94, q: "Which pair of allocation and deallocation operations is correct?", options: ["malloc with delete", "new with free", "new with delete", "new[] with delete[]"], correct: 3 },
+            { id: 95, q: "Which implicit conversion is a widening conversion with low risk?", options: ["int -> double", "float -> int", "double -> int", "long long -> char"], correct: 0 },
+            { id: 96, q: "Which STL algorithm counts elements satisfying a predicate?", options: ["seekg()", "pthread_exit()", "count_if()", "reinterpret_cast()"], correct: 2 },
+            { id: 97, q: "What is encapsulation in C++?", options: ["Bundling related data and functions inside a class", "Removing all functions", "Opening file in binary", "Converting objects to ints"], correct: 0 },
+            { id: 98, q: "Which statement about vector::at() is correct?", options: ["Adds new element.", "Returns end iterator.", "Removes element.", "Accesses element with bounds checking."], correct: 3 },
+            { id: 99, q: "When multiple catch blocks are used, which ordering is best?", options: ["Never matters", "Generic before specific", "Specific before generic", "Alphabetical"], correct: 2 },
+            { id: 100, q: "Which class is used mainly for writing to a file?", options: ["string", "ifstream", "istream", "ofstream"], correct: 3 }
+        ];
+
+        function App() {
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [userAnswers, setUserAnswers] = useState(Array(100).fill(null));
+            const [isFinished, setIsFinished] = useState(false);
+
+            const handleAnswer = (optionIdx) => {
+                // Prevent answering again if an answer has already been selected for this question
+                if (userAnswers[currentIdx] !== null) return;
+                
+                const newAnswers = [...userAnswers];
+                newAnswers[currentIdx] = optionIdx;
+                setUserAnswers(newAnswers);
+            };
+
+            const nextQuestion = () => {
+                if (currentIdx < 99) setCurrentIdx(currentIdx + 1);
+            };
+
+            const prevQuestion = () => {
+                if (currentIdx > 0) setCurrentIdx(currentIdx - 1);
+            };
+
+            const finishQuiz = () => {
+                setIsFinished(true);
+            };
+
+            const calculateScore = () => {
+                return userAnswers.reduce((score, ans, idx) => {
+                    return ans === questionsData[idx].correct ? score + 1 : score;
+                }, 0);
+            };
+
+            if (isFinished) {
+                const score = calculateScore();
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
+                            <h1 className="text-3xl font-bold text-gray-800 mb-4">Quiz Completed!</h1>
+                            <div className="text-6xl font-extrabold text-blue-600 mb-4">{score}/100</div>
+                            <p className="text-gray-600 mb-8">
+                                {score >= 80 ? "Excellent! You have a strong grasp of C++." : 
+                                 score >= 50 ? "Good job! Keep practicing to improve." : 
+                                 "Keep studying! You'll get there."}
+                            </p>
+                            <button 
+                                onClick={() => { setIsFinished(false); setCurrentIdx(0); }}
+                                className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                            >
+                                Review Answers (Go back through questions)
+                            </button>
+                            <button 
+                                onClick={() => window.location.reload()}
+                                className="w-full mt-4 border border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-50 transition"
+                            >
+                                Restart Quiz (Clear all answers)
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            const currentQ = questionsData[currentIdx];
+            const progress = ((currentIdx + 1) / 100) * 100;
+            const hasAnswered = userAnswers[currentIdx] !== null;
+
+            return (
+                <div className="max-w-4xl mx-auto py-10 px-4">
+                    {/* Header */}
+                    <div className="mb-8 flex justify-between items-end">
+                        <div>
+                            <h2 className="text-sm font-bold text-blue-600 uppercase tracking-widest mb-1">
+                                {currentIdx < 50 ? "Part 1: Quizz 1.pdf" : "Part 2: QUIZZ 2.pdf"}
+                            </h2>
+                            <h1 className="text-2xl font-bold text-gray-800">C++ Programming Exam</h1>
+                        </div>
+                        <div className="text-right">
+                            <span className="text-sm font-medium text-gray-500">Question {currentIdx + 1} of 100</span>
+                        </div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="w-full bg-gray-200 h-2 rounded-full mb-8">
+                        <div 
+                            className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
+                            style={{ width: `${progress}%` }}
+                        ></div>
+                    </div>
+
+                    {/* Question Card */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-6">
+                        <p className="text-xl text-gray-800 font-medium mb-8 leading-relaxed">
+                            {currentQ.q}
+                        </p>
+
+                        <div className="grid gap-4">
+                            {currentQ.options.map((opt, i) => {
+                                let bgColor = "bg-gray-50 border-gray-200";
+                                let textColor = "text-gray-700";
+                                let icon = null;
+                                let cursorStyle = "cursor-pointer";
+
+                                if (!hasAnswered) {
+                                    bgColor += " hover:border-blue-300";
+                                } else {
+                                    cursorStyle = "cursor-default";
+                                    // Logic for coloring AFTER an answer is selected
+                                    if (i === currentQ.correct) {
+                                        // The correct answer is always highlighted green
+                                        bgColor = "bg-green-100 border-green-500";
+                                        textColor = "text-green-800";
+                                        icon = <i className="fas fa-check-circle ml-auto text-green-600"></i>;
+                                    } else if (userAnswers[currentIdx] === i) {
+                                        // The wrong answer the user selected is highlighted red
+                                        bgColor = "bg-red-100 border-red-500";
+                                        textColor = "text-red-800";
+                                        icon = <i className="fas fa-times-circle ml-auto text-red-600"></i>;
+                                    } else {
+                                        // Other options are dimmed
+                                        bgColor = "bg-gray-50 border-gray-200 opacity-50";
+                                    }
+                                }
+
+                                return (
+                                    <button 
+                                        key={i}
+                                        onClick={() => handleAnswer(i)}
+                                        disabled={hasAnswered}
+                                        className={`flex items-center p-4 rounded-xl border-2 text-left option-transition ${bgColor} ${textColor} ${cursorStyle} font-medium`}
+                                    >
+                                        <span className="w-8 h-8 rounded-lg bg-white border border-inherit flex items-center justify-center mr-4 shadow-sm text-sm">
+                                            {String.fromCharCode(65 + i)}
+                                        </span>
+                                        {opt}
+                                        {icon}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Instant Feedback Overlay */}
+                        {hasAnswered && (
+                            <div className={`mt-6 p-4 rounded-xl border flex items-center ${userAnswers[currentIdx] === currentQ.correct ? "bg-green-50 border-green-200 text-green-800" : "bg-red-50 border-red-200 text-red-800"}`}>
+                                {userAnswers[currentIdx] === currentQ.correct ? (
+                                    <><i className="fas fa-check-circle mr-3 text-xl"></i> <span className="font-bold">Correct! Great job.</span></>
+                                ) : (
+                                    <><i className="fas fa-times-circle mr-3 text-xl"></i> <span className="font-bold">Incorrect. The right answer is {String.fromCharCode(65 + currentQ.correct)}.</span></>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Navigation */}
+                    <div className="flex justify-between items-center">
+                        <button 
+                            onClick={prevQuestion}
+                            disabled={currentIdx === 0}
+                            className={`flex items-center px-6 py-3 rounded-lg font-semibold transition ${currentIdx === 0 ? "text-gray-300" : "text-gray-600 hover:bg-gray-100"}`}
+                        >
+                            <i className="fas fa-arrow-left mr-2"></i> Previous
+                        </button>
+
+                        {currentIdx === 99 ? (
+                            <button 
+                                onClick={finishQuiz}
+                                className="bg-green-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-green-700 shadow-lg shadow-green-200 transition"
+                            >
+                                Finish Quiz
+                            </button>
+                        ) : (
+                            <button 
+                                onClick={nextQuestion}
+                                className="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition"
+                            >
+                                Next Question <i className="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
